@@ -924,6 +924,32 @@ nav.pagination-nav {
 
 }
 
+/* Count badge on a nav item (e.g. new deductions on «خصوماتي») */
+.nav-count-badge {
+    display: inline-block;
+    min-width: 22px;
+    height: 22px;
+    line-height: 18px;
+    padding: 0 5px;
+    margin-right: 6px;
+    border-radius: 11px;          /* a circle; stretches to a pill for 2+ digits */
+    border: 2px solid #fff;
+    background: #e53935 !important;
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    vertical-align: middle;
+    box-shadow: 0 0 0 0 rgba(229, 57, 53, .6);
+    animation: nav-count-pulse 1.8s infinite;
+}
+
+@keyframes nav-count-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(229, 57, 53, .6); }
+    70%  { box-shadow: 0 0 0 8px rgba(229, 57, 53, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0); }
+}
+
 /* =====================================================================
    Responsive (tablet + mobile). Keep this block last so it overrides
    the desktop rules above. Breakpoints match the theme: md = 768-991,

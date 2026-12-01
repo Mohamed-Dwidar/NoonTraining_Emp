@@ -41,4 +41,22 @@ class DeductionRepository extends BaseRepository
     {
         return Deduction::where('employee_id', $employeeId)->where('month', $month)->get();
     }
+
+    /** The employee's own deduction, or null when it belongs to someone else. */
+    public function findForEmployee(int $id, int $employeeId): ?Deduction
+    {
+        return Deduction::where('id', $id)->where('employee_id', $employeeId)->first();
+    }
+
+    public function countUnseenForEmployee(int $employeeId): int
+    {
+        return Deduction::where('employee_id', $employeeId)->whereNull('employee_seen_at')->count();
+    }
+
+    /** Distinct months (Y-m) the employee has deductions in, newest first. */
+    public function monthsForEmployee(int $employeeId): array
+    {
+        return Deduction::where('employee_id', $employeeId)
+            ->distinct()->orderByDesc('month')->pluck('month')->all();
+    }
 }

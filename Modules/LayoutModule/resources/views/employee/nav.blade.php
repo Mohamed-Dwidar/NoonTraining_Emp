@@ -29,6 +29,14 @@
                         <span class="menu-title">مرتباتي </span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="{{ route('employee.deductions.index') }}" class="nav-monthly-ops">
+                        <i class="fa fa-minus-circle"></i>
+                        <span class="menu-title">خصوماتي </span>
+                        <span class="nav-count-badge" id="deductionsBadge"
+                            title="خصومات جديدة" @if (!($unseenDeductions ?? 0)) style="display:none;" @endif>{{ $unseenDeductions ?? 0 }}</span>
+                    </a>
+                </li>
 
 
             </ul>

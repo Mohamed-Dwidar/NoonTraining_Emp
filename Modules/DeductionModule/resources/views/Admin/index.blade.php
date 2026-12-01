@@ -41,6 +41,15 @@
                                 <option value="">-- كل الأقسام --</option>
                             </select>
                         </div>
+                        <div class="col-md-2">
+                            <label class="d-block mb-1"><strong>الحالة</strong></label>
+                            <select name="status" class="form-control">
+                                <option value="">-- الكل --</option>
+                                @foreach ($statuses as $key => $label)
+                                    <option value="{{ $key }}" {{ $status === $key ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                         <div class="col-md-1">
                             <label class="d-block mb-1">&nbsp;</label>
                             <button type="submit" class="btn btn-primary w-100">
@@ -77,6 +86,7 @@
                                     <th>النوع</th>
                                     <th>المبلغ</th>
                                     <th>السبب / المخالفة</th>
+                                    <th>الحالة</th>
                                     <th>الإجراءات</th>
                                 </tr>
                             </thead>
@@ -127,7 +137,14 @@
                                                 {{ $deduction->reason ?? '—' }}
                                             @endif
                                         </td>
-                                        <td>
+                                        <td style="white-space:nowrap;" id="status-cell-{{ $deduction->id }}">
+                                            @include('deductionmodules::Admin.partials.status_cell')
+                                        </td>
+                                        <td style="white-space:nowrap;">
+                                            <button type="button" class="btn btn-sm btn-info review-btn" title="مراجعة / القرار"
+                                                data-url="{{ route('admin.deductions.show', $deduction->id) }}">
+                                                <i class="fa fa-gavel"></i>
+                                            </button>
                                             <a href="{{ route('admin.deductions.edit', $deduction->id) }}"
                                                 class="btn btn-sm btn-warning">
                                                 <i class="fa fa-edit"></i>
@@ -147,15 +164,96 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="mt-2">
+                        {{ $deductions->links('pagination::bootstrap-4') }}
+                    </div>
                 @endif
             </div>
         </div>
 
     </div>
+
+    {{-- ========== Review modal ========== --}}
+    <div class="modal fade" id="reviewModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header" style="background:#495057; color:#fff;">
+                    <h5 class="modal-title"><i class="fa fa-gavel"></i> مراجعة الخصم</h5>
+                    <button type="button" class="close" data-dismiss="modal" style="color:#fff;"><span>&times;</span></button>
+                </div>
+                <div class="alert alert-success mb-0 rounded-0" id="reviewSuccess" style="display:none;"></div>
+                <div class="modal-body" id="reviewModalBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
     <script>
+        // ── Review popup: load, decide by AJAX, refresh the popup + the row's status (no reload) ──
+        (function() {
+            var body    = document.getElementById('reviewModalBody');
+            var success = document.getElementById('reviewSuccess');
+            var spinner = '<div class="text-center py-4"><i class="fa fa-spinner fa-spin fa-2x"></i></div>';
+            var token   = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+            document.querySelectorAll('.review-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    success.style.display = 'none';
+                    body.innerHTML = spinner;
+                    $('#reviewModal').modal('show');
+                    fetch(this.dataset.url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                        .then(function(r) { if (!r.ok) throw r; return r.text(); })
+                        .then(function(html) { body.innerHTML = html; })
+                        .catch(function() { body.innerHTML = '<p class="text-danger text-center py-3">تعذر تحميل البيانات</p>'; });
+                });
+            });
+
+            // The form is replaced after each save, so listen on the modal body.
+            body.addEventListener('submit', function(e) {
+                var form = e.target.closest('.decision-form');
+                if (!form) return;
+                e.preventDefault();
+
+                var submitter = e.submitter;
+                if (!submitter || (submitter.dataset.confirm && !confirm(submitter.dataset.confirm))) return;
+
+                var data = new FormData(form);
+                data.append('status', submitter.value);
+                var errorBox = form.querySelector('.decision-error');
+                errorBox.style.display = 'none';
+                form.querySelectorAll('button').forEach(function(b) { b.disabled = true; });
+
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'X-CSRF-TOKEN': token },
+                    body: data
+                })
+                    .then(function(r) { return r.json().then(function(json) { return { ok: r.ok, json: json }; }); })
+                    .then(function(res) {
+                        if (!res.ok) {
+                            errorBox.textContent = res.json.message || 'حدث خطأ، حاول مرة أخرى';
+                            errorBox.style.display = 'block';
+                            form.querySelectorAll('button').forEach(function(b) { b.disabled = false; });
+                            return;
+                        }
+                        body.innerHTML = res.json.html;
+                        success.textContent = res.json.message;
+                        success.style.display = 'block';
+                        var cell = document.getElementById('status-cell-' + form.dataset.id);
+                        if (cell) cell.innerHTML = res.json.status_cell;
+                    })
+                    .catch(function() {
+                        errorBox.textContent = 'حدث خطأ، حاول مرة أخرى';
+                        errorBox.style.display = 'block';
+                        form.querySelectorAll('button').forEach(function(b) { b.disabled = false; });
+                    });
+            });
+        })();
+
         (function() {
             var deptsByBranch = @json($departments->groupBy('branch_id')->map(fn($g) => $g->map(fn($d) => ['id' => $d->id, 'name' => $d->name])->values()));
 

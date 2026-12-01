@@ -5,6 +5,7 @@ namespace Modules\DeductionModule\App\Http\Controllers\Admin;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Validator;
+use Modules\DeductionModule\App\Http\Models\Deduction;
 use Modules\DeductionModule\Services\DeductionService;
 use Modules\BranchModule\Services\BranchService;
 use Modules\DepartmentModule\Services\DepartmentService;
@@ -41,6 +42,7 @@ class DeductionAdminController extends Controller
         $month    = $request->input('month',         session('deduction_month',     now()->format('Y-m')));
         $branchId = $request->input('branch_id',     session('deduction_branch_id', null));
         $deptId   = $request->input('department_id', null);
+        $status   = $request->input('status', null);
 
         session(['deduction_month' => $month, 'deduction_branch_id' => $branchId]);
 
@@ -48,10 +50,13 @@ class DeductionAdminController extends Controller
             'month'         => $month,
             'branch_id'     => $branchId,
             'department_id' => $deptId,
-        ])->paginate(15);
+            'status'        => $status,
+        ])->paginate(15)->withQueryString();
+
+        $statuses = Deduction::STATUSES;
 
         return view('deductionmodules::Admin.index', compact(
-            'deductions', 'branches', 'departments', 'month', 'branchId', 'deptId'
+            'deductions', 'branches', 'departments', 'month', 'branchId', 'deptId', 'status', 'statuses'
         ));
     }
 
@@ -135,6 +140,52 @@ class DeductionAdminController extends Controller
 
         return redirect()->route('admin.deductions.index', ['month' => $request->month])
             ->with('success', 'تم إضافة الخصم بنجاح');
+    }
+
+    /** Review popup content (loaded by AJAX into the modal on the list page). */
+    public function show(int $id)
+    {
+        return $this->reviewModal($this->deductionService->find($id));
+    }
+
+    /** AJAX: admin reply + decision; returns the refreshed popup and the row's status cell. */
+    public function decide(Request $request, int $id)
+    {
+        $deduction = $this->deductionService->find($id);
+
+        $validator = Validator::make($request->all(), [
+            'status'      => 'required|in:' . Deduction::STATUS_APPROVED . ',' . Deduction::STATUS_CANCELLED,
+            // A reply is required when the employee wrote a note.
+            'admin_reply' => (filled($deduction->employee_note) ? 'required' : 'nullable') . '|string|max:2000',
+        ], [
+            'status.required'      => 'القرار مطلوب',
+            'status.in'            => 'القرار غير صحيح',
+            'admin_reply.required' => 'الرد على ملاحظة الموظف مطلوب',
+            'admin_reply.max'      => 'الرد طويل جداً (الحد الأقصى 2000 حرف)',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['message' => $validator->errors()->first()], 422);
+        }
+
+        $deduction = $this->deductionService->decide($deduction, $request->status, $request->admin_reply);
+
+        return response()->json([
+            'message'     => $request->status === Deduction::STATUS_APPROVED
+                ? 'تم اعتماد الخصم'
+                : 'تم إلغاء الخصم — يمكنك الآن إضافة مكافأة تعويضية في الشهر القادم',
+            'html'        => $this->reviewModal($deduction)->render(),
+            'status_cell' => view('deductionmodules::Admin.partials.status_cell', compact('deduction'))->render(),
+        ]);
+    }
+
+    private function reviewModal(Deduction $deduction)
+    {
+        $bonusUrl = $deduction->status === Deduction::STATUS_CANCELLED
+            ? $this->deductionService->compensationBonusUrl($deduction)
+            : null;
+
+        return view('deductionmodules::Admin.show', compact('deduction', 'bonusUrl'));
     }
 
     public function edit(int $id)

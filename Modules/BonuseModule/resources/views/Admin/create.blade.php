@@ -25,7 +25,7 @@
                                 <option value="">-- اختر الفرع --</option>
                                 @foreach($branches as $branch)
                                     <option value="{{ $branch->id }}"
-                                        {{ old('branch_id') == $branch->id ? 'selected' : '' }}>
+                                        {{ old('branch_id', request('branch_id')) == $branch->id ? 'selected' : '' }}>
                                         {{ $branch->name }}
                                     </option>
                                 @endforeach
@@ -79,7 +79,7 @@
                             <input type="number" id="amount" name="amount"
                                    step="0.01" min="0"
                                    class="form-control @error('amount') is-invalid @enderror"
-                                   value="{{ old('amount') }}">
+                                   value="{{ old('amount', request('amount')) }}">
                             @error('amount')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -93,7 +93,7 @@
                         <label for="reason">السبب <span class="text-danger">*</span></label>
                         <div class="form-group">
                             <textarea id="reason" name="reason" rows="3"
-                                      class="form-control @error('reason') is-invalid @enderror">{{ old('reason') }}</textarea>
+                                      class="form-control @error('reason') is-invalid @enderror">{{ old('reason', request('reason')) }}</textarea>
                             @error('reason')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -130,9 +130,9 @@
     var deptSelect   = document.getElementById('deptSelect');
     var empSelect    = document.getElementById('employee_id');
 
-    var oldBranchId = "{{ old('branch_id') }}";
-    var oldDeptId   = "{{ old('department_id') }}";
-    var oldEmpId    = "{{ old('employee_id') }}";
+    var oldBranchId = "{{ old('branch_id', request('branch_id')) }}";
+    var oldDeptId   = "{{ old('department_id', request('department_id')) }}";
+    var oldEmpId    = "{{ old('employee_id', request('employee_id')) }}";
 
     function populateDepts(branchId, selectedDeptId) {
         var list = deptsByBranch[branchId] || [];

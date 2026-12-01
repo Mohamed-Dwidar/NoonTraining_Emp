@@ -2,7 +2,9 @@
 
 namespace Modules\DeductionModule\Services;
 
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Modules\DeductionModule\App\Http\Models\Deduction;
 use Modules\DeductionModule\Repository\DeductionRepository;
 use Modules\ViolationModule\Repository\ViolationRepository;
 use Modules\PayrollModule\Repository\PayrollRepository;
@@ -50,6 +52,7 @@ class DeductionService {
             'violation_repeat_number' => $data['violation_repeat_number'] ?? null,
             'amount'       => $data['amount'],
             'reason'       => $data['reason'] ?? null,
+            'status'       => Deduction::STATUS_PENDING,
         ]);
 
         // Recalculate the payroll for the employee
@@ -122,5 +125,74 @@ class DeductionService {
         }
 
         return $result + ['violation_name' => $violation->name];
+    }
+
+    // ─── Review workflow: admin adds → employee note → admin reply + decision ───
+
+    /** The employee's own deduction, or null. */
+    public function findForEmployee(int $id, int $employeeId): ?Deduction {
+        return $this->deductionRepository->findForEmployee($id, $employeeId);
+    }
+
+    /**
+     * Step 2 — the employee sends a note / justification: once, and only while the admin
+     * has not decided yet. Returns false otherwise.
+     */
+    public function saveEmployeeNote(Deduction $deduction, string $note): bool {
+        if (!$deduction->canAddEmployeeNote()) {
+            return false;
+        }
+
+        $this->deductionRepository->update([
+            'employee_note'    => $note,
+            'employee_note_at' => now(),
+        ], $deduction->id);
+
+        return true;
+    }
+
+    /** The employee opened the details popup: no longer "new". */
+    public function markSeenByEmployee(Deduction $deduction): void {
+        if ($deduction->isNewForEmployee()) {
+            $this->deductionRepository->update(['employee_seen_at' => now()], $deduction->id);
+        }
+    }
+
+    /** Months for the employee's month filter. */
+    public function monthsForEmployee(int $employeeId): array {
+        return $this->deductionRepository->monthsForEmployee($employeeId);
+    }
+
+    /** Badge count on «خصوماتي». */
+    public function unseenCountForEmployee(int $employeeId): int {
+        return $this->deductionRepository->countUnseenForEmployee($employeeId);
+    }
+
+    /**
+     * Step 3 — the admin replies and approves or cancels the deduction.
+     * The payroll is not changed: a cancelled deduction stays in its month and the
+     * admin compensates it with a bonus in the next month (see compensationBonusUrl).
+     */
+    public function decide(Deduction $deduction, string $status, ?string $reply): Deduction {
+        return $this->deductionRepository->update([
+            'status'      => $status,
+            'admin_reply'      => $reply,
+            'decided_at'       => now(),
+            'employee_seen_at' => null, // the decision / reply is new for the employee
+        ], $deduction->id);
+    }
+
+    /** Bonus create form pre-filled with the cancelled deduction: same employee and amount, next month. */
+    public function compensationBonusUrl(Deduction $deduction): string {
+        $employee = $deduction->employee;
+
+        return route('admin.bonuses.create', [
+            'branch_id'     => $employee?->branch_id,
+            'department_id' => $employee?->department_id,
+            'employee_id'   => $deduction->employee_id,
+            'month'         => Carbon::createFromFormat('Y-m', $deduction->month)->startOfMonth()->addMonth()->format('Y-m'),
+            'amount'        => $deduction->amount,
+            'reason'        => 'تعويض عن خصم ملغي (شهر ' . $deduction->month . '): ' . ($deduction->violation?->name ?? $deduction->reason),
+        ]);
     }
 }

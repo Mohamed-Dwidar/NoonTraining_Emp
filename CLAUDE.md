@@ -75,11 +75,12 @@ Then suggest a commit message.
 - **PayrollModule** ← Deduction, Bonuse, Leave, Student, Commission, Employee: `PayrollRepository::recalculateForEmployee($employeeId, 'YYYY-MM')` is the single formula. Called on create/update/delete in Bonuse/Deduction/Leave services and on payroll page load.
 - **StudentModule** → PayrollModule (commission by `students.month` + `commission_id`), ReportModule (performance metrics, also by `students.month` — not `payment_date`). Student changes do **not** trigger recalc directly — payroll recalcs on view.
 - **CommissionModule** → StudentModule (`students.commission_id`), EmployeeModule (overrides), PayrollModule.
+- **DeductionModule** → BonuseModule: a cancelled deduction stays in payroll and gets a pre-filled "compensation bonus" link (`admin.bonuses.create?employee_id=…&month=<next>&amount=…`); the bonus create form reads those query params.
 - **ViolationModule** → DeductionModule (`resolveViolationDeduction` picks amount by repeat count).
 - **AttendanceModule** — monthly records per branch; not yet feeding payroll (`days_late` hard-coded 0).
 - **SettingModule** — key/value settings (`emp_monthly_working_days`, `emp_daily_working_hours`, …) used as defaults in the employee create form.
 - **ReportModule** ← Employee, Student, Payroll (salary report), Attendance.
-- **LayoutModule** — shared by every view; nav files list all admin/employee routes. Changing a route name → update the nav.
+- **LayoutModule** — shared by every view; nav files list all admin/employee routes. Changing a route name → update the nav. Nav counts come from the owning module's `View::composer` (e.g. `$unseenDeductions` from `DeductionModuleServiceProvider` → employee nav), never from queries in Blade; badge style `.nav-count-badge`.
 
 ## Rules
 - Before renaming anything shared (routes, components, config keys), search the whole project for references and update them all.
