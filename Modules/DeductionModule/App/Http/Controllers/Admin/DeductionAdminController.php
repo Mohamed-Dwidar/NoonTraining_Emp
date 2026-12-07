@@ -82,7 +82,7 @@ class DeductionAdminController extends Controller
             'month'       => 'required|string|size:7',
             'type'        => 'required|in:custom,violation',
             'amount'      => 'required|numeric|min:0',
-            'reason'      => $type === 'custom' ? 'required|string' : 'nullable|string',
+            'reason'      => $type === 'custom' ? 'required|string|max:5000' : 'nullable|string|max:5000',
         ];
 
         if ($type === 'violation') {
@@ -100,6 +100,7 @@ class DeductionAdminController extends Controller
             'amount.numeric'        => 'مبلغ الخصم يجب أن يكون رقماً',
             'amount.min'            => 'مبلغ الخصم يجب أن يكون أكبر من صفر',
             'reason.required'       => 'السبب مطلوب',
+            'reason.max'            => 'السبب طويل جداً (الحد الأقصى 5000 حرف)',
             'violation_id.required' => 'المخالفة مطلوبة',
             'violation_id.exists'   => 'المخالفة غير موجودة',
         ];
@@ -211,7 +212,7 @@ class DeductionAdminController extends Controller
             'month'       => 'required|string|size:7',
             'type'        => 'required|in:custom,violation',
             'amount'      => 'required|numeric|min:0',
-            'reason'      => $type === 'custom' ? 'required|string' : 'nullable|string',
+            'reason'      => $type === 'custom' ? 'required|string|max:5000' : 'nullable|string|max:5000',
         ];
 
         if ($type === 'violation') {
@@ -229,6 +230,7 @@ class DeductionAdminController extends Controller
             'amount.numeric'        => 'مبلغ الخصم يجب أن يكون رقماً',
             'amount.min'            => 'مبلغ الخصم يجب أن يكون أكبر من صفر',
             'reason.required'       => 'السبب مطلوب',
+            'reason.max'            => 'السبب طويل جداً (الحد الأقصى 5000 حرف)',
             'violation_id.required' => 'المخالفة مطلوبة',
             'violation_id.exists'   => 'المخالفة غير موجودة',
         ];

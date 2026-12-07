@@ -125,7 +125,7 @@
                         <div class="col-lg-6 col-sm-12">
                             <label for="reason">السبب <span id="reasonStar" class="text-danger">*</span></label>
                             <div class="form-group">
-                                <textarea id="reason" name="reason" rows="3" class="form-control @error('reason') is-invalid @enderror"
+                                <textarea id="reason" name="reason" rows="6" class="form-control @error('reason') is-invalid @enderror"
                                     placeholder="">{{ old('reason') }}</textarea>
                                 @error('reason')
                                     <div class="invalid-feedback">{{ $message }}</div>

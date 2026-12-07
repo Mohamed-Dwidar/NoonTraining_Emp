@@ -10,7 +10,7 @@ class StudentService {
     use GmailSenderHelper;
 
     // Who gets an email when an employee imports a students file
-    private const IMPORT_ALERT_EMAILS = ['naif@noontraining.com', 'mdwidar84@gmail.com'];
+    private const IMPORT_ALERT_EMAILS = ['naif@noontraining.com'/*, 'mdwidar84@gmail.com'*/];
 
     protected StudentRepository $studentRepository;
 

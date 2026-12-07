@@ -131,10 +131,10 @@
                                                 <strong>{{ $deduction->violation->name }}</strong>
 
                                                 @if ($deduction->reason)
-                                                    <br><small class="text-muted">{{ $deduction->reason }}</small>
+                                                    <br><small class="text-muted">{{ \Illuminate\Support\Str::limit($deduction->reason, 100) }}</small>
                                                 @endif
                                             @else
-                                                {{ $deduction->reason ?? '—' }}
+                                                {{ \Illuminate\Support\Str::limit($deduction->reason ?? '—', 100) }}
                                             @endif
                                         </td>
                                         <td style="white-space:nowrap;" id="status-cell-{{ $deduction->id }}">
