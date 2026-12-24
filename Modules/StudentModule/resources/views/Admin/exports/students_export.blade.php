@@ -9,6 +9,8 @@
             <th style="font-weight: bold">المبلغ كامل</th>
             <th style="font-weight: bold">المدفوع</th>
             <th style="font-weight: bold">طريقة الدفع</th>
+            <th style="font-weight: bold">الرقم المرجعي للسداد</th>
+            <th style="font-weight: bold">رقم جوال السداد</th>
             <th style="font-weight: bold">تاريخ الدفع</th>
             <th style="font-weight: bold">تاريخ الرفع</th>
             <th style="font-weight: bold">الطالب سابقاً تبع مين</th>
@@ -56,6 +58,16 @@
                 <td class="strong">
                     <label>
                         {{ $student->payment_method }}
+                    </label>
+                </td>
+                <td class="strong">
+                    <label>
+                        {{ $student->payment_reference }}
+                    </label>
+                </td>
+                <td class="strong">
+                    <label>
+                        {{ $student->payment_mobile }}
                     </label>
                 </td>
                 <td class="strong">

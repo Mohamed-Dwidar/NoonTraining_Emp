@@ -42,6 +42,7 @@ Then suggest a commit message.
   - `App/Http/Models/` — Eloquent models (not `Entities/`; PermissionModule has both)
   - `Services/<X>Service.php` — business logic; `Repository/<X>Repository.php` — prettus `BaseRepository`
   - `routes/web.php`, `database/migrations`, `database/seeders`, `resources/views/{Admin,Employee}/`
+  - Migrations: nwidart auto-discovers lowercase `database/migrations` for every module (default config, no `config/modules.php`); Admin/Layout/Permission/Report/User providers also load `Database/migrations`. Git tracks both case copies in many modules — put new migrations in **both** (on Linux they are separate folders).
 - `Modules/LayoutModule/resources/views/` — shared layout: `layouts/home_layout` (RTL master), `admin/nav`, `employee/nav`, `layouts/flash`, `layouts/month_select`, `layouts/custom_pagination`
 - `permission:<name>` middleware = spatie `PermissionMiddleware` (alias in `bootstrap/app.php`, also `role`, `role_or_permission`). Must run after `auth:<guard>` (that sets the default guard). `app/Http/Middleware/CheckPermission.php` is the old custom one — no longer used.
 - `bootstrap/app.php` — middleware aliases live here. `app/Http/Kernel.php` is a Laravel 10 leftover that Laravel 12 never loads; don't register anything there.

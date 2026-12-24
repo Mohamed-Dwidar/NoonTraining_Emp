@@ -188,7 +188,15 @@
                                                 {{ number_format($remaining) }}
                                             </span>
                                         </td>
-                                        <td>{{ $student->payment_method }}</td>
+                                        <td>
+                                            {{ $student->payment_method }}
+                                            @if ($student->payment_reference)
+                                                <br><small class="text-muted">مرجع:</small> {{ $student->payment_reference }}
+                                            @endif
+                                            @if ($student->payment_mobile)
+                                                <br><small class="text-muted">جوال:</small> {{ $student->payment_mobile }}
+                                            @endif
+                                        </td>
                                         <td>{{ $student->payment_date }}</td>
                                         <td>{{ $student->month }}</td>
                                         <td>{{ $student->created_at?->format('Y-m-d') }}</td>

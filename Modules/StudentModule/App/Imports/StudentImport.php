@@ -27,6 +27,8 @@ class StudentImport implements ToCollection, WithEvents {
         'total_amount'        => '1500',
         'paid_amount'         => '500',
         'payment_method'      => 'كاش / حوالة / تمارا / تابي',
+        'payment_reference'   => 'TRX123456',
+        'payment_mobile'      => '551234567',
         'payment_date'        => '02/08/2026',
         'previous_student_of' => 'أحمد علي',
     ];
@@ -81,12 +83,12 @@ class StudentImport implements ToCollection, WithEvents {
                 continue;
             }
 
-            $cells = array_map(fn($v) => $this->cell($v), array_slice($row->toArray(), 0, 9));
+            $cells = array_map(fn($v) => $this->cell($v), array_slice($row->toArray(), 0, 11));
             if (empty(array_filter($cells, fn($v) => $v !== null))) {
                 continue; // fully empty row
             }
 
-            $rawDate = $cells[7] ?? null;
+            $rawDate = $cells[9] ?? null;
 
             $this->rows[] = [
                 'sheet' => $this->sheetTitle,
@@ -101,9 +103,11 @@ class StudentImport implements ToCollection, WithEvents {
                     'total_amount'        => $cells[4] ?? 0,
                     'paid_amount'         => $cells[5] ?? 0,
                     'payment_method'      => $cells[6] ?? null,
+                    'payment_reference'   => $cells[7] ?? null,
+                    'payment_mobile'      => $cells[8] ?? null,
                     // Keep the raw text when it can't be parsed so validation reports it as invalid
                     'payment_date'        => $this->parseDate($rawDate) ?? $rawDate,
-                    'previous_student_of' => $cells[8] ?? null,
+                    'previous_student_of' => $cells[10] ?? null,
                     'commission_id'       => $this->commissionId,
                 ],
             ];
@@ -128,6 +132,8 @@ class StudentImport implements ToCollection, WithEvents {
                 'total_amount'        => 'integer|min:0',
                 'paid_amount'         => 'integer|min:0',
                 'payment_method'      => 'required|string|max:50',
+                'payment_reference'   => 'nullable|string|max:100',
+                'payment_mobile'      => 'nullable|string|max:20',
                 'payment_date'        => 'required|date_format:Y-m-d',
                 'previous_student_of' => 'nullable|string|max:255',
             ], [
@@ -145,6 +151,8 @@ class StudentImport implements ToCollection, WithEvents {
                 'paid_amount.min'         => 'المدفوع لا يمكن أن يكون سالباً',
                 'payment_method.required' => 'طريقة الدفع مطلوبة',
                 'payment_method.max'      => 'طريقة الدفع أطول من 50 حرف',
+                'payment_reference.max'   => 'الرقم المرجعي للسداد أطول من 100 حرف',
+                'payment_mobile.max'      => 'رقم جوال السداد أطول من 20 رقم',
                 'payment_date.required'   => 'تاريخ الدفع مطلوب',
                 'payment_date.date_format' => 'تاريخ الدفع غير صالح',
                 'previous_student_of.max' => 'حقل "الطالب سابقاً تبع مين" أطول من 255 حرف',

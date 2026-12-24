@@ -54,6 +54,8 @@ class StudentService {
             'total_amount' => $data['total_amount'] ?? 0,
             'paid_amount' => $data['paid_amount'] ?? 0,
             'payment_method' => $data['payment_method'] ?? null,
+            'payment_reference' => $data['payment_reference'] ?? null,
+            'payment_mobile' => $data['payment_mobile'] ?? null,
             'payment_date' => $data['payment_date'] ?? null,
             'previous_student_of' => $data['previous_student_of'] ?? null,
             'commission_id' => $data['commission_id'] ?? null,
@@ -76,6 +78,13 @@ class StudentService {
 
         if (isset($data['month'])) {
             $updateData['month'] = $data['month'];
+        }
+
+        // Only touch the payment reference/mobile when sent (the edit forms don't have them yet)
+        foreach (['payment_reference', 'payment_mobile'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $updateData[$field] = $data[$field];
+            }
         }
 
         return $this->studentRepository->update($updateData, $id);

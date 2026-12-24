@@ -27,7 +27,7 @@ class CommissionModuleDatabaseSeeder extends Seeder {
             ['name' => 'انجليزي اقل من 3 شهور', 'type' => 'fixed', 'value' => 50],
             ['name' => 'طلاب ضمان اجتماعي', 'type' => 'fixed', 'value' => 15],
             ['name' => 'طلاب قدامى', 'type' => 'fixed', 'value' => 40],
-            ['name' => 'دفعة طلاب قدامى', 'type' => 'percentage', 'value' => 3]
+            ['name' => 'دفعة طالب متعثر في السداد', 'type' => 'percentage', 'value' => 3]
         ];
         Commission::insert($arr_items);
     }

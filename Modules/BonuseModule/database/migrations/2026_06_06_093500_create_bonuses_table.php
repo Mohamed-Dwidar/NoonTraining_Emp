@@ -18,7 +18,7 @@ return new class extends Migration
             $table->bigInteger('employee_id');
             $table->string('month', 7);           // e.g. 2026-06
             $table->decimal('amount', 10, 2);   // e.g. 1500.00
-            $table->string('reason');            // e.g. 'performance', 'attendance', etc.
+            $table->text('reason');            // e.g. 'performance', 'attendance', etc.
 
             $table->timestamps();
         });
